@@ -15,7 +15,7 @@ export default defineConfig({
       cssFileName: 'style',
       formats: ['umd'],
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ['vue'],
       output: {
         exports: 'named',

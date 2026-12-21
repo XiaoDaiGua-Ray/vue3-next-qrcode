@@ -272,6 +272,49 @@ function useQRCode(): {
 
 如果只需要复用下载行为，也可以直接使用导出的 `useQRCodeDownload(sourceRef)`。需要清理共享 GIF URL 缓存时，调用 `clearQRCodeGIFCache()`。
 
+### 响应式生成
+
+`useReactiveQRCode` 接受选项 ref 或 getter。组件挂载后自动生成，输入变化时只保留最新结果，空文本会清空结果。SSR 初始状态为 `idle`。在组件和响应式作用域外使用时，请主动调用 `dispose()`。下载 Hook 也支持 getter，例如 `useQRCodeDownload(() => qrcodeURL.value)`。
+
+```ts
+import { ref } from 'vue'
+import { useReactiveQRCode } from 'vue3-next-qrcode'
+
+const text = ref('Hello')
+const { qrcodeURL, error, download } = useReactiveQRCode(() => ({
+  text: text.value,
+  size: 240,
+}))
+```
+
+## 微信小程序
+
+支持 npm 子路径的构建工具可以使用 `import { drawQRCode } from 'vue3-next-qrcode/weapp'`。原生小程序可把包内 `dist/weapp.js` 复制到小程序根目录的 `utils/weapp.js`，在 `pages/index/index` 页面使用以下代码。独立文件无需 Vue 或 DOM，生成普通静态二维码，支持颜色、纠错等级、版本和掩码。微信小程序码、Logo、GIF 和浏览器下载功能不在此入口内。
+
+```xml
+<!-- index.wxml -->
+<canvas type="2d" id="qr" style="width: 240px; height: 240px" />
+```
+
+```js
+// index.js
+const { drawQRCode } = require('../../utils/weapp.js')
+
+Page({
+  onReady() {
+    wx.createSelectorQuery()
+      .select('#qr')
+      .fields({ node: true, size: true })
+      .exec(([{ node, width, height }]) => {
+        const { pixelRatio } = wx.getWindowInfo()
+        node.width = Math.round(width * pixelRatio)
+        node.height = Math.round(height * pixelRatio)
+        drawQRCode(node, { text: 'Hello 微信', colorDark: '#123456' })
+      })
+  },
+})
+```
+
 ## 包导出
 
 ```ts
@@ -279,6 +322,7 @@ import {
   Vue3NextQrcode,
   useQRCode,
   useQRCodeDownload,
+  useReactiveQRCode,
   clearQRCodeGIFCache,
 } from 'vue3-next-qrcode'
 import { QRCodeClient } from 'vue3-next-qrcode/client'
@@ -390,6 +434,8 @@ import type {
 
 ## 测试
 
+开发环境使用 Node.js 24 和 pnpm 12.30.1。CI 还会安装打包后的 npm 文件，检查 Vue 3.0.1、3.5.48 和 Nuxt 4.7.1 SSR。
+
 当前包同时覆盖单元测试和发布 smoke：
 
 - `vitest` + `happy-dom` 覆盖 prop 校验、GIF URL 缓存/请求去重、下载行为、渲染队列语义、`useQRCode`、`QRCode` 组件异步渲染，以及当前包构建的主线程渲染路径。
@@ -402,6 +448,12 @@ pnpm run test
 ```
 
 ## 迁移说明
+
+### v4.2.0
+
+从 4.1.x 升级无需修改现有代码。需要随输入自动更新时使用 `useReactiveQRCode`，按钮触发仍可使用 `useQRCode`。微信小程序请使用独立的 `/weapp` 入口或 `dist/weapp.js`。
+
+[查看 4.2.0 发布说明](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/releases/tag/v4.2.0)
 
 ### v4.1.0
 

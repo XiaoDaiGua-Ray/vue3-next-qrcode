@@ -1,9 +1,9 @@
 {
   "name": "vue3-next-qrcode",
   "private": false,
-  "version": "4.1.1",
+  "version": "4.2.0",
   "type": "module",
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@12.30.1",
   "license": "MIT",
   "author": "Ray",
   "main": "lib/index.cjs",
@@ -31,6 +31,11 @@
     "./lib/style.css": {
       "types": "./lib/style.d.ts",
       "default": "./lib/style.css"
+    },
+    "./weapp": {
+      "types": "./es/weapp.d.ts",
+      "import": "./es/weapp.mjs",
+      "require": "./lib/weapp.cjs"
     }
   },
   "files": [
@@ -52,18 +57,18 @@
   ],
   "scripts": {
     "dev": "vite --config vite.build.config.ts",
-    "build": "pnpm run build:lib && pnpm run build:umd",
+    "build": "pnpm run build:lib && pnpm run build:umd && vite build --config vite.weapp.config.ts",
     "build:lib": "vite build --config vite.build.config.ts && node scripts/copy-style-types.mjs",
     "build:umd": "vite build --config vite.bundle.config.ts",
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",
-    "lint": "eslint components tests --ext .ts,.tsx,.vue",
-    "lint:fix": "eslint components tests --ext .ts,.tsx,.vue --fix",
+    "lint": "eslint components tests examples",
+    "lint:fix": "pnpm run lint --fix",
     "test:unit": "vitest run",
     "test:smoke": "node scripts/smoke.mjs",
     "test": "pnpm run type-check && pnpm run lint && pnpm run test:unit && pnpm run format:check && pnpm run build && pnpm run test:smoke",
-    "format": "prettier --write \"components/**/*.{ts,tsx,vue,scss}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"examples/**/*.{ts,vue}\" \"README*.md\" \"docs/**/*.md\" \"CHANGELOG.md\" \"package.json\" \".github/workflows/*.yml\" \"*.config.ts\"",
-    "format:check": "prettier --check \"components/**/*.{ts,tsx,vue,scss}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"examples/**/*.{ts,vue}\" \"README*.md\" \"docs/**/*.md\" \"CHANGELOG.md\" \"package.json\" \".github/workflows/*.yml\" \"*.config.ts\"",
+    "format": "prettier --write \"components/**/*.{ts,tsx,vue,scss}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"examples/**/*.{ts,vue}\" \"README*.md\" \"docs/**/*.md\" \"CHANGELOG.md\" \"package.json\" \".github/workflows/*.yml\" \"*.config.ts\" \"eslint.config.mjs\"",
+    "format:check": "prettier --check \"components/**/*.{ts,tsx,vue,scss}\" \"tests/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" \"examples/**/*.{ts,vue}\" \"README*.md\" \"docs/**/*.md\" \"CHANGELOG.md\" \"package.json\" \".github/workflows/*.yml\" \"*.config.ts\" \"eslint.config.mjs\"",
     "prepack": "pnpm run build && pnpm run test:smoke",
     "prepublishOnly": "pnpm run test"
   },
@@ -74,25 +79,26 @@
     "vue": "^3.0.1"
   },
   "devDependencies": {
-    "@types/node": "^25.9.1",
-    "@typescript-eslint/eslint-plugin": "^8.60.0",
-    "@typescript-eslint/parser": "^8.60.0",
-    "@vitejs/plugin-vue": "^6.0.7",
-    "@vitejs/plugin-vue-jsx": "^5.1.5",
-    "@vue/test-utils": "^2.4.11",
-    "eslint": "^8.57.1",
-    "eslint-plugin-vue": "^10.9.1",
-    "happy-dom": "^20.10.6",
-    "prettier": "^3.8.3",
-    "sass": "^1.100.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitejs/plugin-vue-jsx": "^5.1.8",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
     "typescript": "^6.0.3",
-    "vite": "^8.0.14",
-    "vite-plugin-dts": "^5.0.1",
-    "vitest": "^4.1.9",
-    "vue": "3.5.41",
-    "vue-tsc": "^3.3.2"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2",
+    "vue": "3.5.48",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "3.4.3"
   },
-  "description": "<p align=\"center\">   <a href=\"https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode\">     <img width=\"216\" src=\"https://usc1.contabostorage.com/c2e495d7890844d392e8ec0c6e5d77eb:alist/ray/ray.svg?sign=ZklU9Bh5b6oKp1X0LOhGwkx4g5mW4wk_w9Jt5zlZ5EQ=:0\">   </a> </p> <p align=\"center\">   <a href=\"https://www.npmjs.com/package/vue3-next-qrcode?activeTab=readme\"><img src=\"https://img.shields.io/npm/v/vue3-next-qrcode.svg\" alt=\"npm package\"></a>   <a href=\"https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/blob/main/LICENSE\"><img src=\"https://img.shields.io/github/license/XiaoDaiGua-Ray/vue3-next-qrcode\" alt=\"LICENSE\"></a> </p>",
+  "description": "Vue 3 QR code component and composables with GIF backgrounds, SSR-safe imports and a standalone Canvas 2D renderer.",
   "directories": {
     "lib": "lib"
   },

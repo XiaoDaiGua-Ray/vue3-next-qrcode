@@ -39,3 +39,13 @@ describe('useQRCodeDownload', () => {
     expect(click).toHaveBeenCalledTimes(1)
   })
 })
+
+it('tracks getter sources', async () => {
+  const url = ref('')
+  const qr = useQRCodeDownload(() => url.value)
+  expect(qr.canDownload.value).toBe(false)
+  url.value = 'data:image/png;base64,abc'
+  expect(qr.canDownload.value).toBe(true)
+  url.value = ''
+  await expect(qr.download()).rejects.toThrow('QR code not available')
+})

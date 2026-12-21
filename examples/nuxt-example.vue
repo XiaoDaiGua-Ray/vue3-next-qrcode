@@ -15,7 +15,7 @@
     <section class="example-section">
       <h2>方法 1: 使用 ClientOnly</h2>
       <ClientOnly>
-        <Vue3NextQrcode :text="qrText" :size="200" colorDark="#1677ff" />
+        <Vue3NextQrcode :text="qrText" :size="200" color-dark="#1677ff" />
         <template #fallback>
           <div class="loading">加载中...</div>
         </template>
@@ -26,7 +26,7 @@
     <section class="example-section">
       <h2>方法 2: 使用 QRCodeClient（推荐）</h2>
       <ClientOnly>
-        <QRCodeClient :text="qrText" :size="200" colorLight="#f0f0f0" />
+        <QRCodeClient :text="qrText" :size="200" color-light="#f0f0f0" />
         <template #fallback>
           <div class="qrcode-fallback" aria-label="二维码加载中" />
         </template>
@@ -43,7 +43,7 @@
           placeholder="输入文本"
           class="input"
         />
-        <button @click="handleGenerate" :disabled="isLoading">
+        <button :disabled="isLoading" @click="handleGenerate">
           {{ isLoading ? '生成中...' : '生成二维码' }}
         </button>
         <button @click="cancel">取消</button>

@@ -195,7 +195,7 @@ const fetchGIFAsArrayBuffer = async (
         throw createAbortError(signal.reason ?? error)
       }
 
-      throw new Error(`Failed to fetch GIF: ${String(error)}`)
+      throw new Error(`Failed to fetch GIF: ${String(error)}`, { cause: error })
     }
   }
 

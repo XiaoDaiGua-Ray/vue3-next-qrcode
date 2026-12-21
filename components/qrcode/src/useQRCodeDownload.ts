@@ -6,7 +6,8 @@ import type { QRCodeRenderResponse } from './types'
 
 export type CompatibleMaybeRef<T> = T | Ref<T>
 
-export type QRCodeDownloadSource = CompatibleMaybeRef<QRCodeRenderResponse>
+export type QRCodeDownloadSource =
+  CompatibleMaybeRef<QRCodeRenderResponse> | (() => QRCodeRenderResponse)
 
 export type UseQRCodeDownloadReturn = {
   canDownload: ComputedRef<boolean>
@@ -24,8 +25,10 @@ export function useQRCodeDownload(
 ): UseQRCodeDownloadReturn {
   const resolveSource = (
     sourceOverride?: QRCodeRenderResponse,
-  ): QRCodeRenderResponse =>
-    sourceOverride !== void 0 ? sourceOverride : source ? unref(source) : void 0
+  ): QRCodeRenderResponse => {
+    if (sourceOverride !== undefined) return sourceOverride
+    return typeof source === 'function' ? source() : unref(source)
+  }
 
   const canDownload = computed(() => isDownloadableQRCode(resolveSource()))
 

@@ -29,6 +29,7 @@ export type {
 
 export { QRCode as Vue3NextQrcode, props as qrcodeProps }
 export { QRErrorCorrectLevel } from './qrcode/src/errorCorrection'
+export { useReactiveQRCode } from './qrcode/src/useReactiveQRCode'
 export { useQRCode } from './qrcode/src/useQRCode'
 export { QRCodeGenerationCancelledError } from './qrcode/src/useQRCode'
 export type {

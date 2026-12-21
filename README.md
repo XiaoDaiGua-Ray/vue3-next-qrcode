@@ -275,6 +275,49 @@ disposed explicitly.
 
 `useQRCodeDownload(sourceRef)` is also exported when you only need reusable download behavior for an existing QR result ref. Use `clearQRCodeGIFCache()` to clear the shared GIF URL cache.
 
+### Reactive generation
+
+Pass an options ref or getter to `useReactiveQRCode`. It stays idle during SSR, starts on mount, keeps the latest request and resets on empty text. Outside a component or effect scope, call `dispose()` when done. Downloads also accept getters such as `useQRCodeDownload(() => qrcodeURL.value)`.
+
+```ts
+import { ref } from 'vue'
+import { useReactiveQRCode } from 'vue3-next-qrcode'
+
+const text = ref('Hello')
+const { qrcodeURL, error, download } = useReactiveQRCode(() => ({
+  text: text.value,
+  size: 240,
+}))
+```
+
+## WeChat Mini Programs
+
+With a bundler that resolves package exports, use `import { drawQRCode } from 'vue3-next-qrcode/weapp'`. For native Mini Programs, copy `dist/weapp.js` from the package to `utils/weapp.js` under the Mini Program root. The following example runs in `pages/index/index`. The standalone file needs no Vue or DOM. It draws standard static QR codes with color, correction level, version and mask options. WeChat Mini Program Codes, logos, GIFs and browser downloads are outside this entry's scope.
+
+```xml
+<!-- index.wxml -->
+<canvas type="2d" id="qr" style="width: 240px; height: 240px" />
+```
+
+```js
+// index.js
+const { drawQRCode } = require('../../utils/weapp.js')
+
+Page({
+  onReady() {
+    wx.createSelectorQuery()
+      .select('#qr')
+      .fields({ node: true, size: true })
+      .exec(([{ node, width, height }]) => {
+        const { pixelRatio } = wx.getWindowInfo()
+        node.width = Math.round(width * pixelRatio)
+        node.height = Math.round(height * pixelRatio)
+        drawQRCode(node, { text: 'Hello 微信', colorDark: '#123456' })
+      })
+  },
+})
+```
+
 ## Package Exports
 
 ```ts
@@ -282,6 +325,7 @@ import {
   Vue3NextQrcode,
   useQRCode,
   useQRCodeDownload,
+  useReactiveQRCode,
   clearQRCodeGIFCache,
 } from 'vue3-next-qrcode'
 import { QRCodeClient } from 'vue3-next-qrcode/client'
@@ -393,6 +437,8 @@ import type {
 
 ## Testing
 
+Use Node.js 24 and pnpm 12.30.1 for development. CI also installs the packed tarball in Vue 3.0.1, Vue 3.5.48 and Nuxt 4.7.1 SSR fixtures.
+
 The package is covered by unit tests and release smoke tests:
 
 - `vitest` + `happy-dom` cover prop validators, GIF URL cache/deduplication, download behavior, render queue semantics, `useQRCode`, `QRCode` component async rendering, and the packaged main-thread renderer path.
@@ -405,6 +451,12 @@ pnpm run test
 ```
 
 ## Migration Notes
+
+### v4.2.0
+
+No changes are required for 4.1.x callers. Use `useReactiveQRCode` for live input or keep `useQRCode` for manual generation. WeChat Mini Programs can use the dedicated `/weapp` entry or `dist/weapp.js`.
+
+[Read the 4.2.0 release notes](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/releases/tag/v4.2.0)
 
 ### v4.1.0
 

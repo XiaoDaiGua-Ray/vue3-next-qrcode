@@ -19,11 +19,7 @@ export interface UseQRCodeOptions extends Partial<QRCodeBaseOptions> {
 }
 
 export type QRCodeGenerationStatus =
-  | 'idle'
-  | 'loading'
-  | 'success'
-  | 'error'
-  | 'cancelled'
+  'idle' | 'loading' | 'success' | 'error' | 'cancelled'
 
 export type QRCodeGenerationConcurrency = 'reject' | 'latest'
 

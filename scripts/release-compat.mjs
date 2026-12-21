@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
@@ -8,18 +9,19 @@ const mode = process.argv[2]
 const tarball = path.resolve(process.argv[3] ?? '')
 
 if (
-  !['vue-3.0.1', 'vue-3.5.41', 'nuxt-4.5.2'].includes(mode) ||
+  !['vue-3.0.1', 'vue-3.5.48', 'nuxt-4.7.1'].includes(mode) ||
   !fs.existsSync(tarball)
 ) {
   throw new Error(
-    'Usage: node scripts/release-compat.mjs <vue-3.0.1|vue-3.5.41|nuxt-4.5.2> <tarball>',
+    'Usage: node scripts/release-compat.mjs <vue-3.0.1|vue-3.5.48|nuxt-4.7.1> <tarball>',
   )
 }
 
 const fixtureDir = fs.mkdtempSync(
-  path.join('/private/tmp', `vue3-next-qrcode-${mode}-`),
+  path.join(tmpdir(), `vue3-next-qrcode-${mode}-`),
 )
-const npmCache = path.join(fixtureDir, '.npm-cache')
+const npmCache =
+  process.env.npm_config_cache ?? path.join(fixtureDir, '.npm-cache')
 
 const write = (file, content) => {
   const absolute = path.join(fixtureDir, file)
@@ -107,15 +109,19 @@ write(
   `${JSON.stringify({ private: true, type: 'module' }, null, 2)}\n`,
 )
 
-if (mode === 'vue-3.0.1' || mode === 'vue-3.5.41') {
-  const vueVersion = mode === 'vue-3.0.1' ? '3.0.1' : '3.5.41'
+if (mode === 'vue-3.0.1' || mode === 'vue-3.5.48') {
+  const vueVersion = mode === 'vue-3.0.1' ? '3.0.1' : '3.5.48'
   const typescriptVersion = mode === 'vue-3.0.1' ? '4.1.6' : '6.0.3'
-  const modernTypeScript = mode === 'vue-3.5.41'
+  const modernTypeScript = mode === 'vue-3.5.48'
 
+  // Babel 7.29 declarations use syntax that TypeScript 4.1 cannot parse.
   install(
     tarball,
+    ...(modernTypeScript
+      ? []
+      : ['@babel/parser@7.28.5', '@babel/types@7.28.5']),
     `vue@${vueVersion}`,
-    'vite@8.0.14',
+    'vite@8.4.4',
     `typescript@${typescriptVersion}`,
   )
   write(
@@ -152,6 +158,7 @@ import {
   QRCodeGenerationCancelledError,
   Vue3NextQrcode,
   useQRCode,
+  useReactiveQRCode,
 } from 'vue3-next-qrcode'
 import type { DefineProvider, QRCodeProps } from 'vue3-next-qrcode'
 import 'vue3-next-qrcode/style.css'
@@ -168,6 +175,7 @@ const theme: DefineProvider = {
 
 createApp({
   setup() {
+    useReactiveQRCode(() => ({ text: props.text ?? '' }))
     const hook = useQRCode({
       concurrency: 'latest',
       defaultOptions: {
@@ -205,7 +213,7 @@ createApp({
     `ok Vue ${vueVersion} strict declarations, CSS import, and Vite build`,
   )
 } else {
-  install(tarball, 'nuxt@4.5.2')
+  install(tarball, 'nuxt@4.7.1')
   write(
     'nuxt.config.ts',
     `export default defineNuxtConfig({
@@ -224,7 +232,7 @@ import { QRCodeClient } from 'vue3-next-qrcode/client'
   <main>
     <ClientOnly>
       <QRCodeClient
-        text="Nuxt 4.5.2 client"
+        text="Nuxt 4.7.1 client"
         :define-provider="{
           '--r-qrcode-background-color': '#101828',
           '--r-qrcode-border-color': '#7f56d9',

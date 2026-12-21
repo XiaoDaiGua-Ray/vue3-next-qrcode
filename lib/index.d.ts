@@ -5,6 +5,7 @@ import { QRCodeInst, QRCodeLevel, QRCodeStatus, QRCodeComponentProps, QRCodeBase
 export type { QRCodeInst, QRCodeLevel, QRCodeStatus, QRCodeComponentProps, QRCodeBaseOptions, QRCodeOptions, ComponentOptions, DefineProvider, QRCodeRenderResponse, QRCodeProps, };
 export { QRCode as Vue3NextQrcode, props as qrcodeProps };
 export { QRErrorCorrectLevel } from './qrcode/src/errorCorrection';
+export { useReactiveQRCode } from './qrcode/src/useReactiveQRCode';
 export { useQRCode } from './qrcode/src/useQRCode';
 export { QRCodeGenerationCancelledError } from './qrcode/src/useQRCode';
 export type { QRCodeGenerationConcurrency, QRCodeGenerationStatus, UseQRCodeConfig, UseQRCodeConfigWithDefaults, UseQRCodeOptions, UseQRCodeReturn, UseQRCodeReturnWithDefaults, UseQRCodeReturnType, } from './qrcode/src/useQRCode';

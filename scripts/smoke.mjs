@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -41,6 +42,8 @@ function readProjectFile(file) {
 
 const requiredPackageFiles = [
   'es/index.mjs',
+  'dist/weapp.js',
+  'es/weapp.d.ts',
   'lib/index.cjs',
   'es/client.mjs',
   'lib/client.cjs',
@@ -74,6 +77,33 @@ await assertImport('cjs client require is ssr-safe', () =>
 
 const esmRoot = await import('vue3-next-qrcode')
 const cjsRoot = require('vue3-next-qrcode')
+const ssrHook = esmRoot.useReactiveQRCode(() => ({ text: 'server' }))
+assert(ssrHook.status.value === 'idle', 'SSR should not start rendering')
+ssrHook.dispose()
+
+const standalone = {}
+runInNewContext(readProjectFile('dist/weapp.js'), { exports: standalone })
+for (const api of [
+  standalone,
+  await import('vue3-next-qrcode/weapp'),
+  require('vue3-next-qrcode/weapp'),
+]) {
+  let draws = 0
+  api.drawQRCode(
+    {
+      width: 300,
+      height: 300,
+      getContext: () => ({
+        fillRect() {
+          draws++
+        },
+      }),
+    },
+    { text: '微信😊' },
+  )
+  assert(draws > 1, 'WeChat Canvas 2D should draw modules')
+}
+console.log('ok reactive SSR and WeChat Canvas entries')
 const expectedCorrectionLevels = { L: 1, M: 0, Q: 3, H: 2 }
 
 assert(
@@ -192,6 +222,8 @@ console.log('ok packaged renderer uses main-thread path')
 
 for (const entry of [
   'es/index.mjs',
+  'dist/weapp.js',
+  'es/weapp.d.ts',
   'es/qrcode/src/QRCode.mjs',
   'es/qrcode/src/useQRCode.mjs',
 ]) {

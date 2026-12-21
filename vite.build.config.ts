@@ -24,7 +24,7 @@ export default defineConfig({
     format: 'es',
   },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       external,
       output: [
         {
@@ -54,6 +54,7 @@ export default defineConfig({
       entry: {
         index: 'components/index.ts',
         client: 'components/client.ts',
+        weapp: 'components/weapp.ts',
       },
       cssFileName: 'style',
     },

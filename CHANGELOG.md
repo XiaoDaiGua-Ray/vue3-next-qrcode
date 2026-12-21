@@ -1,3 +1,17 @@
+## v4.2.0
+
+### Feat
+
+- 新增 `useReactiveQRCode(refOrGetter)`，在组件挂载后自动生成，输入变化时取消旧任务，空文本清空结果。保留原有手动生成 API。
+- `useQRCodeDownload` 支持 getter。
+- 新增 `vue3-next-qrcode/weapp` 和原生小程序独立文件 `dist/weapp.js`，提供 Canvas 2D 静态二维码绘制。小程序入口使用不含 BOM 的 UTF-8，支持中文和 emoji。
+
+### Performance & Compatibility
+
+- 复用 UTF-8 编码结果和掩码函数，保留 Web 端原有编码行为。
+- 保留 Vue `^3.0.1`，CI 增加 Vue 3.0.1、3.5.48 和 Nuxt 4.7.1 的打包消费验证。
+- 升级 pnpm 12、Vite 8.4、Vitest 5 和 ESLint 10，迁移至 ESLint flat config 与 Vite rolldownOptions。
+
 ## v4.1.1
 
 ### Fix

@@ -16,36 +16,13 @@
 //---------------------------------------------------------------------
 import { QRErrorCorrectLevel } from '../src/errorCorrection'
 
-function _getTypeNumber(sText, nCorrectLevel) {
-  var nType = 1
-  var length = _getUTF8Length(sText)
-  for (var i = 0, len = QRCodeLimitLength.length; i < len; i++) {
-    var nLimit = 0
-    switch (nCorrectLevel) {
-      case QRErrorCorrectLevel.L:
-        nLimit = QRCodeLimitLength[i][0]
-        break
-      case QRErrorCorrectLevel.M:
-        nLimit = QRCodeLimitLength[i][1]
-        break
-      case QRErrorCorrectLevel.Q:
-        nLimit = QRCodeLimitLength[i][2]
-        break
-      case QRErrorCorrectLevel.H:
-        nLimit = QRCodeLimitLength[i][3]
-        break
-    }
-    if (length <= nLimit) {
-      break
-    } else {
-      nType++
-    }
-  }
-  if (nType > QRCodeLimitLength.length) {
-    throw new Error('Too long data')
-  }
-  return nType
+const levelColumn = {
+  [QRErrorCorrectLevel.L]: 0,
+  [QRErrorCorrectLevel.M]: 1,
+  [QRErrorCorrectLevel.Q]: 2,
+  [QRErrorCorrectLevel.H]: 3,
 }
+
 function _encodeText(data) {
   if (typeof TextEncoder !== 'undefined') {
     return Array.from(new TextEncoder().encode(data))
@@ -60,40 +37,16 @@ function _encodeText(data) {
 
   return bytes
 }
-function _getUTF8Length(sText) {
-  const bytes = _encodeText(sText)
-
-  return bytes.length + (bytes.length !== sText.length ? 3 : 0)
-}
-function checkQRVersion(version, sText, nCorrectLevel) {
-  const length = getUTF8Length(sText)
-  const i = version - 1
-
-  const limitMap = {
-    [QRErrorCorrectLevel.L]: 0,
-    [QRErrorCorrectLevel.M]: 1,
-    [QRErrorCorrectLevel.Q]: 2,
-    [QRErrorCorrectLevel.H]: 3,
-  }
-
-  const nLimit = QRCodeLimitLength[i][limitMap[nCorrectLevel]]
-  return length <= nLimit
-}
-function getUTF8Length(sText) {
-  const bytes = _encodeText(sText)
-
-  return bytes.length + (bytes.length !== sText.length ? 3 : 0)
-}
 class QR8bitByte {
-  constructor(data) {
+  constructor(data, includeBOM) {
     this.mode = QRMode.MODE_8BIT_BYTE
     this.data = data
-    this.parsedData = this.parseData()
+    this.parsedData = this.parseData(includeBOM)
   }
-  parseData() {
+  parseData(includeBOM) {
     const parsedData = _encodeText(this.data)
 
-    if (parsedData.length !== this.data.length) {
+    if (includeBOM && parsedData.length !== this.data.length) {
       parsedData.unshift(239, 187, 191) // BOM
     }
     return parsedData
@@ -107,24 +60,24 @@ class QR8bitByte {
 }
 export class QRCodeModel {
   constructor(typeNumber = -1, errorCorrectLevel = QRErrorCorrectLevel.L) {
-    this.moduleCount = 0
-    this.dataList = []
     this.typeNumber = typeNumber
     this.errorCorrectLevel = errorCorrectLevel
     this.moduleCount = 0
     this.dataList = []
   }
-  addData(data) {
+  addData(data, includeBOM = true) {
+    const newData = new QR8bitByte(data, includeBOM)
+    const column = levelColumn[this.errorCorrectLevel]
+    const fits = (limits) => newData.getLength() <= limits[column]
     if (this.typeNumber <= 0) {
-      this.typeNumber = _getTypeNumber(data, this.errorCorrectLevel)
+      const index = QRCodeLimitLength.findIndex(fits)
+      if (index < 0) throw new Error('Too long data')
+      this.typeNumber = index + 1
     } else if (this.typeNumber > 40) {
       throw new Error(`Invalid QR version: ${this.typeNumber}`)
-    } else {
-      if (!checkQRVersion(this.typeNumber, data, this.errorCorrectLevel)) {
-        throw new Error(`Data is too long for QR version: ${this.typeNumber}`)
-      }
+    } else if (!fits(QRCodeLimitLength[this.typeNumber - 1])) {
+      throw new Error(`Data is too long for QR version: ${this.typeNumber}`)
     }
-    const newData = new QR8bitByte(data)
     this.dataList.push(newData)
     this.dataCache = undefined
   }
@@ -420,6 +373,20 @@ export const QRMaskPattern = {
   PATTERN110: 6,
   PATTERN111: 7,
 }
+const maskFunctions = {
+  [QRMaskPattern.PATTERN000]: (i, j) => (i + j) % 2 === 0,
+  [QRMaskPattern.PATTERN001]: (i, j) => i % 2 === 0,
+  [QRMaskPattern.PATTERN010]: (i, j) => j % 3 === 0,
+  [QRMaskPattern.PATTERN011]: (i, j) => (i + j) % 3 === 0,
+  [QRMaskPattern.PATTERN100]: (i, j) =>
+    (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0,
+  [QRMaskPattern.PATTERN101]: (i, j) => ((i * j) % 2) + ((i * j) % 3) === 0,
+  [QRMaskPattern.PATTERN110]: (i, j) =>
+    (((i * j) % 2) + ((i * j) % 3)) % 2 === 0,
+  [QRMaskPattern.PATTERN111]: (i, j) =>
+    (((i * j) % 3) + ((i + j) % 2)) % 2 === 0,
+}
+
 export class QRUtil {
   static _cache = new Map()
   static getBCHTypeInfo(data) {
@@ -457,19 +424,6 @@ export class QRUtil {
     return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1]
   }
   static getMask(maskPattern, i, j) {
-    const maskFunctions = {
-      [QRMaskPattern.PATTERN000]: (i, j) => (i + j) % 2 === 0,
-      [QRMaskPattern.PATTERN001]: (i, j) => i % 2 === 0,
-      [QRMaskPattern.PATTERN010]: (i, j) => j % 3 === 0,
-      [QRMaskPattern.PATTERN011]: (i, j) => (i + j) % 3 === 0,
-      [QRMaskPattern.PATTERN100]: (i, j) =>
-        (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0,
-      [QRMaskPattern.PATTERN101]: (i, j) => ((i * j) % 2) + ((i * j) % 3) === 0,
-      [QRMaskPattern.PATTERN110]: (i, j) =>
-        (((i * j) % 2) + ((i * j) % 3)) % 2 === 0,
-      [QRMaskPattern.PATTERN111]: (i, j) =>
-        (((i * j) % 3) + ((i + j) % 2)) % 2 === 0,
-    }
     const maskFunc = maskFunctions[maskPattern]
     if (!maskFunc) {
       throw new Error(`Invalid mask pattern: ${maskPattern}`)

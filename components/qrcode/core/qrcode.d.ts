@@ -2,7 +2,7 @@ declare class QR8bitByte {
     mode: number;
     data: string;
     parsedData: number[];
-    constructor(data: string);
+    constructor(data: string, includeBOM: boolean);
     getLength(): number;
     write(buffer: QRBitBuffer): void;
 }
@@ -15,7 +15,7 @@ export declare class QRCodeModel {
     dataList: QR8bitByte[];
     maskPattern?: number;
     constructor(typeNumber?: number, errorCorrectLevel?: number);
-    addData(data: string): void;
+    addData(data: string, includeBOM?: boolean): void;
     isDark(row: number, col: number): boolean | null;
     getModuleCount(): number;
     make(): void;
