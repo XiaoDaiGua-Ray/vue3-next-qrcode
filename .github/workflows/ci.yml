@@ -32,8 +32,8 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
 
-      - name: Verify publish contents
-        run: npm publish --dry-run --ignore-scripts --tag latest
+      - name: Verify package contents
+        run: npm pack --dry-run --ignore-scripts
 
       - name: Check packed Vue consumers and Nuxt SSR
         env:
