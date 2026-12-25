@@ -1,0 +1,11 @@
+{
+  "description": "vue3-next-qrcode 4.2.0 Canvas 2D 验证",
+  "projectname": "vue3-next-qrcode-demo",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "minified": false
+  }
+}

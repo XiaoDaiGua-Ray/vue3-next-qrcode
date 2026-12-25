@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/vue3-next-qrcode?activeTab=readme"><img src="https://img.shields.io/npm/v/vue3-next-qrcode.svg" alt="npm package"></a>
+  <a href="#wechat-mini-programs"><img src="https://img.shields.io/badge/WeChat_Mini_Programs-Canvas_2D-07C160?logo=wechat&amp;logoColor=white" alt="WeChat Mini Programs · Canvas 2D"></a>
   <a href="https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/blob/main/LICENSE"><img src="https://img.shields.io/github/license/XiaoDaiGua-Ray/vue3-next-qrcode" alt="license"></a>
 </p>
 
@@ -15,21 +16,36 @@
 
 English | [简体中文](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/blob/main/README.zh-CN.md)
 
-Vue 3 QR code component with logo, image/GIF background, status UI, `useQRCode`, and SSR-safe package imports.
+Generate QR codes in **Vue 3** and [**WeChat Mini Programs**](#wechat-mini-programs).
+
+Use a Vue component or `useQRCode` on the web, or draw static QR codes directly on Canvas 2D in WeChat without Vue or the DOM.
 
 </div>
 
 ## Preview
 
-<p align="center">
-  <img width="220" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q1.gif" alt="QR code with GIF background">
-  <img width="220" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q2.png" alt="Styled QR code">
-</p>
+<table align="center">
+  <tr>
+    <th>Vue 3 · GIF backgrounds and styling</th>
+    <th><a href="#wechat-mini-programs">WeChat Mini Programs · Canvas 2D</a></th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img width="200" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q1.gif" alt="QR code with GIF background"><br>
+      <img width="200" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q2.png" alt="Styled QR code">
+    </td>
+    <td align="center">
+      <img width="232" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/weapp-demo.gif" alt="WeChat Mini Program updating the QR code as the input and error correction level change">
+    </td>
+  </tr>
+</table>
+
+The simulator GIF shows a new static QR code each time the Mini Program switches between text and a URL or changes error correction (M / H).
 
 ## Why This Package
 
-- Works as a Vue component or a programmatic composable.
-- Supports logo, image background, GIF background, custom dots, error/loading states, and download.
+- **WeChat Mini Programs** — Copy `dist/weapp.js` into a native project or import `drawQRCode` from `vue3-next-qrcode/weapp`. [See the Canvas 2D example](#wechat-mini-programs).
+- **Vue 3** — Use the component or composables to add logos, image or GIF backgrounds, custom dots, loading and error states, and downloads.
 - Root imports are SSR-safe for Nuxt and other SSR frameworks.
 - Heavy rendering code is lazy-loaded. GIF parser/encoder only load when GIF rendering is used.
 - GIF rendering is guarded and lazy-loaded; packaged builds currently use the verified main-thread renderer.
@@ -292,6 +308,14 @@ const { qrcodeURL, error, download } = useReactiveQRCode(() => ({
 
 ## WeChat Mini Programs
 
+<p align="center">
+  <img width="280" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/weapp.png" alt="QR code for Chinese text and emoji in the WeChat DevTools simulator">
+  <br>
+  <em>WeChat DevTools simulator · Base library 3.8.1 · Scan to compare the Chinese text and emoji with the input.</em>
+</p>
+
+Import [examples/weapp](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/tree/main/examples/weapp) in WeChat DevTools. No npm build is required.
+
 With a bundler that resolves package exports, use `import { drawQRCode } from 'vue3-next-qrcode/weapp'`. For native Mini Programs, copy `dist/weapp.js` from the package to `utils/weapp.js` under the Mini Program root. The following example runs in `pages/index/index`. The standalone file needs no Vue or DOM. It draws standard static QR codes with color, correction level, version and mask options. WeChat Mini Program Codes, logos, GIFs and browser downloads are outside this entry's scope.
 
 ```xml
@@ -309,7 +333,8 @@ Page({
       .select('#qr')
       .fields({ node: true, size: true })
       .exec(([{ node, width, height }]) => {
-        const { pixelRatio } = wx.getWindowInfo()
+        const info = wx.getWindowInfo && wx.getWindowInfo()
+        const pixelRatio = (info && info.pixelRatio) || 2
         node.width = Math.round(width * pixelRatio)
         node.height = Math.round(height * pixelRatio)
         drawQRCode(node, { text: 'Hello 微信', colorDark: '#123456' })
@@ -491,9 +516,9 @@ Yes. The root entry and `useQRCode` are SSR-safe to import. Render QR images onl
 
 No. Packaged builds use the verified main-thread GIF renderer. Worker rendering is disabled until relative worker URLs pass package smoke tests across ESM and CJS builds.
 
-### Can I use it in a mini program?
+### Can I generate QR codes in a WeChat Mini Program?
 
-Not directly. Mini programs use platform-specific canvas APIs, so they need a custom adapter.
+Yes. Since v4.2.0, the [WeChat Mini Program entry](#wechat-mini-programs) draws standard static QR codes on Canvas 2D. It does not generate WeChat Mini Program Codes.
 
 ## License
 

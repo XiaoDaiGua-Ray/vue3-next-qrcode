@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "二维码测试",
+    "navigationBarBackgroundColor": "#f3f6f5",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f3f6f5"
+  },
+  "sitemapLocation": "sitemap.json"
+}

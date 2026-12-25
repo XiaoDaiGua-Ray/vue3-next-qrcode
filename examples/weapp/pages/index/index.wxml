@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="panel output">
+    <view class="row meta">
+      <text>Canvas 2D · v4.2.0</text>
+      <text wx:if="{{pixels}}">{{pixels}} × {{pixels}} px</text>
+    </view>
+    <view class="frame">
+      <canvas type="2d" id="qr" class="{{ready ? '' : 'hidden'}}" bindtap="preview" />
+      <text wx:if="{{!ready}}" class="message {{error ? 'error' : ''}}">{{error || '点击生成二维码'}}</text>
+    </view>
+    <button class="preview" disabled="{{!ready}}" bindtap="preview">预览大图</button>
+  </view>
+  <view class="panel">
+    <view class="row">
+      <text class="title">二维码内容</text>
+      <text class="meta">{{text.length}} / 1000</text>
+    </view>
+    <textarea value="{{text}}" maxlength="1000" placeholder="输入要扫码验证的文本" bindinput="input" />
+    <view class="row">
+      <button wx:for="{{samples}}" wx:key="*this" class="sample" data-index="{{index}}" bindtap="sample">{{item}}</button>
+    </view>
+    <view class="row options">
+      <text class="title">纠错等级</text>
+      <button wx:for="{{levels}}" wx:key="*this" class="level {{item === level ? 'active' : ''}}" data-level="{{item}}" bindtap="changeLevel">{{item}}</button>
+    </view>
+    <button class="generate" disabled="{{!pixels}}" bindtap="generate">生成二维码</button>
+  </view>
+  <view class="hint">用另一台手机扫码，对照上方原文检查结果。</view>
+</view>

@@ -53,6 +53,17 @@
     "vue3",
     "qrcode",
     "vue3-next-qrcode",
+    "qr-code",
+    "wechat",
+    "wechat-miniprogram",
+    "wechat-mini-program",
+    "miniprogram",
+    "weapp",
+    "canvas2d",
+    "微信小程序",
+    "二维码",
+    "小程序二维码",
+    "微信小程序二维码",
     "ssr"
   ],
   "scripts": {
@@ -98,7 +109,7 @@
     "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "3.4.3"
   },
-  "description": "Vue 3 QR code component and composables with GIF backgrounds, SSR-safe imports and a standalone Canvas 2D renderer.",
+  "description": "QR code generator for Vue 3 and WeChat Mini Programs (微信小程序). Vue component and composables with SSR-safe imports and GIF backgrounds. Standalone Canvas 2D renderer for WeChat.",
   "directories": {
     "lib": "lib"
   },

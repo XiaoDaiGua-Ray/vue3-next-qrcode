@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/vue3-next-qrcode?activeTab=readme"><img src="https://img.shields.io/npm/v/vue3-next-qrcode.svg" alt="npm package"></a>
+  <a href="#微信小程序"><img src="https://img.shields.io/badge/微信小程序-Canvas_2D-07C160?logo=wechat&amp;logoColor=white" alt="微信小程序 · Canvas 2D"></a>
   <a href="https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/blob/main/LICENSE"><img src="https://img.shields.io/github/license/XiaoDaiGua-Ray/vue3-next-qrcode" alt="license"></a>
 </p>
 
@@ -15,21 +16,36 @@
 
 [English](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/blob/main/README.md) | 简体中文
 
-面向 Vue 3 的二维码组件，支持 Logo、图片/GIF 背景、状态 UI、`useQRCode`，并且包入口可在 SSR 中安全导入。
+支持 **Vue 3** 和[**微信小程序**](#微信小程序)的二维码生成库。
+
+网页端可用 Vue 组件或 `useQRCode`，原生微信小程序可直接用 Canvas 2D 绘制静态二维码，无需 Vue 或 DOM。
 
 </div>
 
 ## 效果预览
 
-<p align="center">
-  <img width="220" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q1.gif" alt="带 GIF 背景的二维码">
-  <img width="220" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q2.png" alt="自定义样式二维码">
-</p>
+<table align="center">
+  <tr>
+    <th>Vue 3 · GIF 背景与自定义样式</th>
+    <th><a href="#微信小程序">微信小程序 · Canvas 2D</a></th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img width="200" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q1.gif" alt="带 GIF 背景的二维码"><br>
+      <img width="200" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/q2.png" alt="自定义样式二维码">
+    </td>
+    <td align="center">
+      <img width="232" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/weapp-demo.gif" alt="微信小程序切换中文、网址和 M、H 纠错等级，二维码随之更新">
+    </td>
+  </tr>
+</table>
+
+右侧动图演示了小程序如何在切换中文与表情、网址或纠错等级（M / H）时重新生成静态二维码。
 
 ## 为什么用它
 
-- 既可以作为 Vue 组件使用，也可以用 `useQRCode` 编程式生成二维码。
-- 支持 Logo、图片背景、GIF 背景、自定义点样式、加载/错误状态和下载。
+- **微信小程序** — 原生项目只需复制一个 `dist/weapp.js` 文件，也可从 `vue3-next-qrcode/weapp` 导入 `drawQRCode`。[查看 Canvas 2D 示例](#微信小程序)
+- **Vue 3** — 组件和组合式函数支持 Logo、图片或 GIF 背景、自定义点样式、加载和错误状态及下载。
 - 根入口在 Nuxt 等 SSR 框架中可以安全导入。
 - 渲染核心按需懒加载，GIF parser/encoder 只在使用 GIF 背景时加载。
 - GIF 渲染带资源保护并按需加载；当前包构建使用已验证的主线程渲染路径。
@@ -289,6 +305,14 @@ const { qrcodeURL, error, download } = useReactiveQRCode(() => ({
 
 ## 微信小程序
 
+<p align="center">
+  <img width="280" src="https://raw.githubusercontent.com/XiaoDaiGua-Ray/vue3-next-qrcode/main/assets/weapp.png" alt="微信开发者工具模拟器中生成的中文与表情二维码">
+  <br>
+  <em>微信开发者工具模拟器 · 基础库 3.8.1 · 扫码可核对输入框中的中文和表情</em>
+</p>
+
+用微信开发者工具直接导入 [examples/weapp](https://github.com/XiaoDaiGua-Ray/vue3-next-qrcode/tree/main/examples/weapp) 即可运行示例，无需构建 npm。
+
 支持 npm 子路径的构建工具可以使用 `import { drawQRCode } from 'vue3-next-qrcode/weapp'`。原生小程序可把包内 `dist/weapp.js` 复制到小程序根目录的 `utils/weapp.js`，在 `pages/index/index` 页面使用以下代码。独立文件无需 Vue 或 DOM，生成普通静态二维码，支持颜色、纠错等级、版本和掩码。微信小程序码、Logo、GIF 和浏览器下载功能不在此入口内。
 
 ```xml
@@ -306,7 +330,8 @@ Page({
       .select('#qr')
       .fields({ node: true, size: true })
       .exec(([{ node, width, height }]) => {
-        const { pixelRatio } = wx.getWindowInfo()
+        const info = wx.getWindowInfo && wx.getWindowInfo()
+        const pixelRatio = (info && info.pixelRatio) || 2
         node.width = Math.round(width * pixelRatio)
         node.height = Math.round(height * pixelRatio)
         drawQRCode(node, { text: 'Hello 微信', colorDark: '#123456' })
@@ -488,9 +513,9 @@ pnpm run test
 
 不需要。当前包构建使用已验证的主线程 GIF 渲染。Worker 渲染会等相对 worker URL 通过 ESM 和 CJS 包 smoke 后再恢复。
 
-### 可以在小程序里使用吗？
+### 可以在微信小程序里生成二维码吗？
 
-不能直接使用。小程序使用平台特定 Canvas API，需要单独适配。
+可以。从 v4.2.0 起，[微信小程序入口](#微信小程序)支持在 Canvas 2D 上绘制普通静态二维码。该入口不生成微信小程序码。
 
 ## License
 
